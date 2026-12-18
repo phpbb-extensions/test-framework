@@ -65,7 +65,7 @@ on:
       PHP_VERSION_MATRIX:
         required: false
         type: string
-        default: '["8.2", "8.3", "8.4", "8.5"]'
+        default: '["8.2", "8.3", "8.4", "8.5", "8.6"]'
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -175,26 +175,30 @@ jobs:
         strategy:
           matrix:
             php: ${{ fromJSON(inputs.PHP_VERSION_MATRIX) }}
-            db: ['mysql:8.4', 'mysql:9.4']
+            db: ['mysql:8.4']
             include:
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.4'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.6'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.9'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.10'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.11'
+                db: 'mysql:9.7'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mysql:8.0'
                 db_alias: 'MyISAM Tests'
                 MYISAM: 1
-              - php: ${{ startsWith(inputs.PRIMARY_PHP_VERSION, '7') && '7.4' || inputs.PRIMARY_PHP_VERSION }}
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mysql:8.0'
                 COVERAGE: ${{ inputs.CODECOV == '1' && '1' || '0' }}
                 db_alias: ${{ inputs.CODECOV == '1' && 'mysql:8.0 with Coverage' || 'mysql:8.0' }}
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:10.4'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:10.11'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:11.4'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:11.8'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:12.3'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'mariadb:13.0'
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -368,8 +372,10 @@ jobs:
         strategy:
           matrix:
             php: ${{ fromJSON(inputs.PHP_VERSION_MATRIX) }}
-            db: ['postgres:10']
+            db: ['postgres:17']
             include:
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:10'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:11'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
@@ -380,6 +386,10 @@ jobs:
                 db: 'postgres:14'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:15'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:16'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:18'
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
@@ -663,7 +673,7 @@ jobs:
         strategy:
             matrix:
                 php:
-                  - ${{ startsWith(inputs.PRIMARY_PHP_VERSION, '7') && '7.4' || inputs.PRIMARY_PHP_VERSION }}
+                  - ${{ inputs.PRIMARY_PHP_VERSION }}
                 db:
                   - postgres
 
