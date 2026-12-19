@@ -65,7 +65,7 @@ on:
       PHP_VERSION_MATRIX:
         required: false
         type: string
-        default: '["7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4"]'
+        default: '["7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]'
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -96,8 +96,21 @@ jobs:
 
         outputs:
           has-tests: ${{ steps.check-unit-tests.outputs.exists }}
+          mysql-exclude: ${{ steps.database-matrices.outputs.mysql-exclude }}
+          postgres-exclude: ${{ steps.database-matrices.outputs.postgres-exclude }}
 
         steps:
+            - name: Exclude unsupported database combinations
+              id: database-matrices
+              env:
+                  PHP_VERSION_MATRIX: ${{ inputs.PHP_VERSION_MATRIX }}
+              run: |
+                  # Newer databases only run with their designated PHP versions.
+                  mysql_exclude=$(jq -c '[.[] | select(. != "8.5" and . != "8.6") | {php: ., db: "mysql:8.4"}]' <<< "$PHP_VERSION_MATRIX")
+                  postgres_exclude=$(jq -c '[.[] as $php | {"17": "8.5", "18": "8.6"} | to_entries[] | select(.value != $php) | {php: $php, db: ("postgres:" + .key)}]' <<< "$PHP_VERSION_MATRIX")
+                  echo "mysql-exclude=$mysql_exclude" >> "$GITHUB_OUTPUT"
+                  echo "postgres-exclude=$postgres_exclude" >> "$GITHUB_OUTPUT"
+
             - name: Checkout phpBB
               uses: actions/checkout@v6
               with:
@@ -179,20 +192,19 @@ jobs:
         strategy:
           matrix:
             php: ${{ fromJSON(inputs.PHP_VERSION_MATRIX) }}
-            db: ['mysql:5.7']
+            db: ['mysql:5.7', 'mysql:8.4']
+            exclude: ${{ fromJSON(needs.basic-checks.outputs.mysql-exclude) }}
             include:
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mariadb:10.1'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.2'
+                db: 'mariadb:10.6'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.3'
+                db: 'mariadb:11.4'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.4'
+                db: 'mariadb:11.8'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.5'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mysql:5.6'
+                db: 'mariadb:12.3'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mysql:5.6'
                 db_alias: 'MyISAM Tests'
@@ -213,7 +225,7 @@ jobs:
                 ports:
                     - 3306:3306
                 options: >-
-                    --health-cmd="mysqladmin ping"
+                    --health-cmd="mariadb-admin ping || mysqladmin ping"
                     --health-interval=10s
                     --health-timeout=5s
                     --health-retries=3
@@ -361,10 +373,9 @@ jobs:
         strategy:
           matrix:
             php: ${{ fromJSON(inputs.PHP_VERSION_MATRIX) }}
-            db: ['postgres:14']
+            db: ['postgres:14', 'postgres:17', 'postgres:18']
+            exclude: ${{ fromJSON(needs.basic-checks.outputs.postgres-exclude) }}
             include:
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'postgres:9.5'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:9.6'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
@@ -375,6 +386,12 @@ jobs:
                 db: 'postgres:12'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:13'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:14'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:15'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:16'
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
