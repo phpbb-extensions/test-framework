@@ -65,7 +65,7 @@ on:
       PHP_VERSION_MATRIX:
         required: false
         type: string
-        default: '["7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4"]'
+        default: '["7.2", "7.3", "7.4", "8.0", "8.1", "8.2", "8.3", "8.4", "8.5", "8.6"]'
     secrets:
       CODECOV_TOKEN:
         required: false
@@ -184,23 +184,23 @@ jobs:
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mariadb:10.1'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.2'
+                db: 'mariadb:10.6'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.3'
+                db: 'mariadb:11.4'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.4'
+                db: 'mariadb:11.8'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mariadb:10.5'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'mysql:5.6'
+                db: 'mariadb:12.3'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'mysql:5.6'
-                db_alias: 'MyISAM Tests'
+                db_alias: 'mysql:5.6 with MyISAM'
                 MYISAM: 1
               - php: ${{ startsWith(inputs.PRIMARY_PHP_VERSION, '7') && '7.4' || inputs.PRIMARY_PHP_VERSION }}
                 db: 'mysql:8.0'
                 COVERAGE: ${{ inputs.CODECOV == '1' && '1' || '0' }}
                 db_alias: ${{ inputs.CODECOV == '1' && 'mysql:8.0 with Coverage' || 'mysql:8.0' }}
+              - php: ${{ startsWith(inputs.PRIMARY_PHP_VERSION, '7') && '7.4' || inputs.PRIMARY_PHP_VERSION }}
+                db: 'mysql:8.4'
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db_alias != '' && matrix.db_alias || matrix.db }}
 
@@ -213,7 +213,7 @@ jobs:
                 ports:
                     - 3306:3306
                 options: >-
-                    --health-cmd="mysqladmin ping"
+                    --health-cmd="mariadb-admin ping || mysqladmin ping"
                     --health-interval=10s
                     --health-timeout=5s
                     --health-retries=3
@@ -364,8 +364,6 @@ jobs:
             db: ['postgres:14']
             include:
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
-                db: 'postgres:9.5'
-              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:9.6'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:10'
@@ -375,6 +373,16 @@ jobs:
                 db: 'postgres:12'
               - php: ${{ inputs.PRIMARY_PHP_VERSION }}
                 db: 'postgres:13'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:14'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:15'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:16'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:17'
+              - php: ${{ inputs.PRIMARY_PHP_VERSION }}
+                db: 'postgres:18'
 
         name: PHP ${{ matrix.php }} - ${{ matrix.db }}
 
